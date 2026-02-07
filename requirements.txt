@@ -1,0 +1,5 @@
+# No external dependencies required
+# CodeMetrics uses only Python standard library
+#
+# Python 3.8+ required
+# Modules used: argparse, json, os, re, sys, time, pathlib, typing, collections, datetime

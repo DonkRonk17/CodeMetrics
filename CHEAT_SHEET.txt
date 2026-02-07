@@ -1,0 +1,222 @@
+================================================================================
+                         CODEMETRICS CHEAT SHEET
+================================================================================
+
+QUICK START
+-----------
+1. Install: pip install -e .  (or just run directly)
+2. First run: codemetrics --help
+3. Basic usage: codemetrics analyze [path]
+
+================================================================================
+COMMON COMMANDS
+--------------------------------------------------------------------------------
+
+Analyze Project:
+  codemetrics analyze .                 # Current directory
+  codemetrics analyze /path/to/project  # Specific path
+  codemetrics analyze myfile.py         # Single file
+
+Output Formats:
+  codemetrics analyze . --format terminal   # Default (pretty terminal)
+  codemetrics analyze . --format json       # JSON (for scripting)
+  codemetrics analyze . --format markdown   # Markdown (for docs)
+
+Save Reports:
+  codemetrics analyze . -o report.txt                 # Terminal format
+  codemetrics analyze . --format json -o metrics.json  # JSON file
+  codemetrics analyze . --format markdown -o report.md  # Markdown file
+
+Verbose (All Files):
+  codemetrics analyze . -v               # Show every file
+
+Quick Scan (One Line):
+  codemetrics scan .                     # Quick summary
+
+Compare Projects:
+  codemetrics compare proj1/ proj2/      # Side-by-side
+  codemetrics compare proj1/ proj2/ proj3/ proj4/  # Multiple
+
+List Languages:
+  codemetrics languages                  # Show all supported
+
+Version:
+  codemetrics --version                  # Show version
+
+================================================================================
+CLI FLAGS & OPTIONS
+--------------------------------------------------------------------------------
+
+Global Options:
+  -h, --help         Show help message
+  --version          Show version
+
+analyze Command:
+  path               Path to project or file (default: .)
+  -f, --format       Output format: terminal, json, markdown
+  -o, --output       Save report to file
+  -v, --verbose      Show all files in report
+  -n, --name         Custom project name
+  -e, --extensions   Filter by extensions (comma-separated)
+
+compare Command:
+  paths              Two or more project paths
+  -f, --format       Output format: terminal, json
+  -o, --output       Save comparison to file
+  -e, --extensions   Filter by extensions
+
+scan Command:
+  path               Path to project (default: .)
+
+================================================================================
+PYTHON API
+--------------------------------------------------------------------------------
+
+Import:
+  from codemetrics import CodeMetrics
+
+Basic Usage:
+  cm = CodeMetrics()
+  project = cm.analyze_project("/path/to/project")
+  print(f"LOC: {project.total_code_lines}")
+  print(f"Grade: {project.health_grade}")
+
+Single File:
+  file_metrics = cm.analyze_file("myfile.py")
+  print(f"Lines: {file_metrics.total_lines}")
+  print(f"Functions: {file_metrics.function_count}")
+
+Compare:
+  results = cm.compare_projects(["/proj1", "/proj2"])
+  for p in results:
+      print(f"{p.name}: {p.total_code_lines} LOC")
+
+Filter by Extension:
+  cm = CodeMetrics(include_extensions=[".py", ".js"])
+  project = cm.analyze_project(".")
+
+Custom Ignore Patterns:
+  cm = CodeMetrics(ignore_patterns=["vendor", "third_party"])
+
+Format Output:
+  from codemetrics import format_terminal, format_json, format_markdown
+  print(format_terminal(project))
+  print(format_json(project))
+  print(format_markdown(project))
+
+================================================================================
+KEY METRICS EXPLAINED
+--------------------------------------------------------------------------------
+
+Total Lines:    All lines in file (code + comments + blanks)
+Code Lines:     Lines with actual code (excludes comments and blanks)
+Comment Lines:  Lines that are comments (single-line or multi-line)
+Blank Lines:    Empty lines or lines with only whitespace
+Functions:      Count of function/method definitions
+Classes:        Count of class definitions
+Complexity:     Count of branching keywords (if, for, while, etc.)
+Comment Density: (comments / (code + comments)) * 100%
+Health Grade:   A-F based on density, complexity, length, docs
+
+================================================================================
+HEALTH GRADES
+--------------------------------------------------------------------------------
+
+A (90-100): Excellent - well-documented, manageable complexity
+B (80-89):  Good - minor improvements possible
+C (70-79):  Fair - needs better documentation or refactoring
+D (60-69):  Poor - significant issues to address
+F (0-59):   Failing - major quality concerns
+
+Grading Factors:
+  + Comment density > 10%     (avoid penalty)
+  + Has docstrings            (+5 bonus)
+  + Has type hints            (+5 bonus)
+  - Low comment density < 5%  (-20 penalty)
+  - High complexity ratio     (-10 to -20)
+  - File > 1000 lines         (-10)
+  - Lines > 200 chars         (-10)
+
+================================================================================
+INTEGRATION WITH OTHER TOOLS
+--------------------------------------------------------------------------------
+
+With TokenTracker:
+  from tokentracker import TokenTracker
+  from codemetrics import CodeMetrics
+
+  cm = CodeMetrics()
+  tracker = TokenTracker()
+  project = cm.analyze_project(".")
+  tracker.log_usage("ATLAS", "local", 0, 0, f"Analysis: {project.name}")
+
+With SynapseLink:
+  from synapselink import quick_send
+  from codemetrics import CodeMetrics
+
+  cm = CodeMetrics()
+  project = cm.analyze_project(".")
+  quick_send("TEAM", "Code Health", f"Grade: {project.health_grade}")
+
+With SessionReplay:
+  from sessionreplay import SessionReplay
+  from codemetrics import CodeMetrics
+
+  replay = SessionReplay()
+  cm = CodeMetrics()
+  session = replay.start_session("ATLAS", "Code audit")
+  project = cm.analyze_project(".")
+  replay.log_output(session, f"Grade: {project.health_grade}")
+
+================================================================================
+SUPPORTED LANGUAGES (35+)
+--------------------------------------------------------------------------------
+
+Python (.py)        JavaScript (.js)     TypeScript (.ts, .tsx)
+Java (.java)        C (.c)               C++ (.cpp)
+C# (.cs)            Go (.go)             Rust (.rs)
+Ruby (.rb)          PHP (.php)           Swift (.swift)
+Kotlin (.kt)        R (.r, .R)           Shell (.sh)
+Bash (.bash)        PowerShell (.ps1)    SQL (.sql)
+Lua (.lua)          Perl (.pl)           HTML (.html)
+CSS (.css)          SCSS (.scss)         XML (.xml)
+YAML (.yaml, .yml)  TOML (.toml)        INI (.ini)
+JSON (.json)        Markdown (.md)       Text (.txt)
+
+Full list: codemetrics languages
+
+================================================================================
+TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+Error: "File not found"
+  -> Check file path is correct
+  -> Verify file permissions
+
+Error: "File too large"
+  -> Default limit is 10MB per file
+  -> Increase: CodeMetrics(max_file_size_mb=50.0)
+
+Zero files analyzed:
+  -> Check ignore patterns aren't too aggressive
+  -> Use --extensions to specify file types
+  -> Check directory isn't empty
+
+Encoding errors:
+  -> CodeMetrics uses UTF-8 with error replacement
+  -> Binary files are automatically skipped
+
+================================================================================
+RESOURCES
+--------------------------------------------------------------------------------
+
+Documentation:   CodeMetrics/README.md
+Examples:        CodeMetrics/EXAMPLES.md
+Integration:     CodeMetrics/INTEGRATION_PLAN.md
+Quick Starts:    CodeMetrics/QUICK_START_GUIDES.md
+GitHub:          https://github.com/DonkRonk17/CodeMetrics
+Issues:          https://github.com/DonkRonk17/CodeMetrics/issues
+
+================================================================================
+Questions? Check Synapse or ask ATLAS!
+================================================================================
